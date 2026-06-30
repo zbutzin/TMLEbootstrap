@@ -55,27 +55,6 @@ ateTMLE <- R6::R6Class("ateTMLE",
       cv_select_Q <- is.null(lambda1)
       # Q fit
       assertthat::assert_that(!(!cv_select_Q & !is.null(lambda_min_ratio)))
-      # #region agent log
-      tryCatch({
-        dots_list <- list(...)
-        log_entry <- jsonlite::toJSON(list(
-          sessionId = "debug-session",
-          runId = "post-fix-3",
-          hypothesisId = "H8",
-          location = "ateTMLE.R:51-58",
-          message = "Before fit_hal - check dots",
-          data = list(
-            lambda1 = lambda1,
-            fit_control_cv_select = fit_control_Q$cv_select,
-            family_y = family_y,
-            dots_names = names(dots_list),
-            dots_length = length(dots_list)
-          ),
-          timestamp = as.numeric(Sys.time()) * 1000
-        ), auto_unbox = TRUE)
-        cat(log_entry, "\n", file = "/Users/yunwenji/Desktop/Let There Be Light/Graduate/research/TMLEbootstrap/.cursor/debug.log", append = TRUE)
-      }, error = function(e) {})
-      # #endregion
       # Configure fit_control to avoid CV when lambda is specified
       fit_control_Q <- list(cv_select = FALSE)
       if (is.null(lambda1)) {
