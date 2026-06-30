@@ -18,14 +18,14 @@ densityHAL <- R6Class("densityHAL",
     fit = function(lambda = 2e-5, ...) {
       # use `longiData` to transform `x`; fit a single lambda HAL on the data
       df_compressed <- self$longiData$generate_df_compress(x = self$x)
-      fit_control_dens <- list(cv_select = FALSE)
+      # hal9001 >= 0.4.0: observation weights go inside fit_control, not as a top-level arg
+      fit_control_dens <- list(cv_select = FALSE, weights = df_compressed$Freq)
       if (is.null(lambda)) {
         fit_control_dens$cv_select <- TRUE
       }
       self$hal_fit <- hal9001::fit_hal(
         X = df_compressed[, "box"],
         Y = df_compressed$Y,
-        weights = df_compressed$Freq,
         family = "binomial",
         lambda = lambda,
         fit_control = fit_control_dens,
@@ -119,11 +119,10 @@ cvDensityHAL <- R6Class("cvDensityHAL",
       if (get_lambda_grid_from_cv) {
         df_compressed <- self$longiData$generate_df_compress(x = self$x)
         # WILSON: has bug. There can be all Y=0 in the training sample
-        fit_control_cv <- list(cv_select = TRUE)
+        fit_control_cv <- list(cv_select = TRUE, weights = df_compressed$Freq)
         hal_for_lambda <- hal9001::fit_hal(
           X = df_compressed[, "box"],
           Y = df_compressed$Y,
-          weights = df_compressed$Freq,
           family = "binomial",
           fit_control = fit_control_cv,
           return_lasso = TRUE,
